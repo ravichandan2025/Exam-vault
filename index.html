@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Vault</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lato:wght@300;400;700&family=Courier+Prime:wght@400;700&display=swap');
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Exam Vault</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a onclick="showPage('papers')" id="nav-papers">Question Papers</a></li>
+    <li><a onclick="requireLogin('upload')" id="nav-upload">Upload Paper</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-actions">
+    <button class="btn btn-ghost" onclick="openLogin('login')">Log In</button>
+    <button class="btn btn-primary" onclick="openLogin('register')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- ── HOME PAGE ── -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">Engineering Question Bank · Amrita Vishwa Vidyapeetham</div>
+    <h1>Previous year papers,<br><em>all in one place.</em></h1>
+    <p>Access question papers from Amrita and beyond. Browse by course or year — contributed by students, for students.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="showPage('papers')">Browse Papers</button>
+      <button class="btn btn-ghost btn-lg" onclick="requireLogin('upload')">Upload a Paper</button>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-box">
+      <div class="stat-num" id="stat-papers">2</div>
+      <div class="stat-label">Question Papers</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">8</div>
+      <div class="stat-label">Courses</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">Open</div>
+      <div class="stat-label">Contributions</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">
+      Recent Papers
+      <span class="section-link" onclick="showPage('papers')">View All →</span>
+    </div>
+    <div class="papers-grid" id="home-papers-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ── PAPERS PAGE ── -->
+<div class="page" id="page-papers">
+  <div class="qp-layout">
+    <aside class="qp-sidebar">
+
+      <div class="sidebar-label">Course</div>
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterPapers('course', 'all', this)">All Courses</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'CSE', this)">CSE</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'MECH', this)">MECH</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'ECE', this)">ECE</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'AIDS', this)">AIDS</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'RAI', this)">RAI</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'CIVIL', this)">CIVIL</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'IT', this)">IT</button>
+        <button class="filter-btn" onclick="filterPapers('course', 'EEE', this)">EEE</button>
+      </div>
+
+      <div class="sidebar-label">Year</div>
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterPapers('year', 'all', this)">All Years</button>
+        <button class="filter-btn" onclick="filterPapers('year', '2026', this)">2026</button>
+        <button class="filter-btn" onclick="filterPapers('year', '2025', this)">2025</button>
+        <button class="filter-btn" onclick="filterPapers('year', '2024', this)">2024</button>
+        <button class="filter-btn" onclick="filterPapers('year', '2023', this)">2023</button>
+        <button class="filter-btn" onclick="filterPapers('year', '2022', this)">2022</button>
+      </div>
+
+    </aside>
+
+    <div class="qp-main">
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="Search by subject, course..." id="search-input" oninput="searchPapers()">
+        <button class="btn btn-primary" onclick="requireLogin('upload')">+ Upload</button>
+      </div>
+      <div class="papers-grid" id="papers-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── UPLOAD PAGE ── -->
+<div class="page" id="page-upload">
+  <div class="upload-page">
+    <h2>Upload Question Paper</h2>
+    <p class="subtitle">Share papers and help fellow students prepare better.</p>
+
+    <div class="form-group">
+      <label class="form-label">College Name</label>
+      <input type="text" class="form-input" id="upload-college" placeholder="e.g. Amrita Vishwa Vidyapeetham">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Course / Branch</label>
+        <select class="form-select" id="upload-course">
+          <option value="">-- Select --</option>
+          <option value="CSE">CSE</option>
+          <option value="MECH">MECH</option>
+          <option value="ECE">ECE</option>
+          <option value="AIDS">AIDS</option>
+          <option value="RAI">RAI</option>
+          <option value="CIVIL">CIVIL</option>
+          <option value="IT">IT</option>
+          <option value="EEE">EEE</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Exam Year</label>
+        <select class="form-select" id="upload-year">
+          <option value="">-- Year --</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Subject / Paper Title</label>
+      <input type="text" class="form-input" id="upload-subject" placeholder="e.g. Data Structures and Algorithms">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Course Code (optional)</label>
+        <input type="text" class="form-input" id="upload-code" placeholder="e.g. 23CSE113">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Semester</label>
+        <select class="form-select" id="upload-semester">
+          <option value="">-- Sem --</option>
+          <option value="1">Sem 1</option>
+          <option value="2">Sem 2</option>
+          <option value="3">Sem 3</option>
+          <option value="4">Sem 4</option>
+          <option value="5">Sem 5</option>
+          <option value="6">Sem 6</option>
+          <option value="7">Sem 7</option>
+          <option value="8">Sem 8</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Exam Type</label>
+      <select class="form-select" id="upload-type" style="max-width:200px">
+        <option value="Mid-term">Mid-term</option>
+        <option value="End-term">End-term</option>
+        <option value="Cycle Test">Cycle Test</option>
+        <option value="Model Exam">Model Exam</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Upload PDF</label>
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" accept=".pdf" id="file-input" onchange="handleFile(this)">
+        <div class="drop-text">
+          <strong>Click to upload</strong> or drag & drop<br>PDF only · Max 20MB
+        </div>
+        <div class="selected-file-name" id="selected-file-name"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-lg" onclick="submitUpload()" style="width:100%">Upload Paper</button>
+  </div>
+</div>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="login-overlay hidden" id="login-overlay">
+  <div class="login-box">
+    <button class="close-btn" onclick="closeLogin()">✕</button>
+    <h2>Exam Vault</h2>
+    <p class="subtitle">Sign in to upload and contribute papers.</p>
+    <div class="login-tabs">
+      <button class="login-tab active" id="tab-login" onclick="switchTab('login')">Log In</button>
+      <button class="login-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+    </div>
+    <div id="login-form-area"></div>
+  </div>
+</div>
+
+<!-- ── PDF VIEWER MODAL ── -->
+<div class="modal-overlay hidden" id="pdf-modal-overlay">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header">
+      <div class="pdf-modal-title" id="pdf-modal-title">Question Paper</div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        <button class="btn btn-primary" id="pdf-download-btn">Download</button>
+        <button class="close-btn" style="position:static" onclick="closePdfModal()">✕</button>
+      </div>
+    </div>
+    <div class="pdf-viewer" id="pdf-viewer-body"></div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+
+</body>
+</html>
